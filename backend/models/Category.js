@@ -3,32 +3,35 @@
 const mongoose = require("mongoose");
 
 const CategorySchema = new mongoose.Schema({
-    cat_id: {
-        type: Number,
-        required: true,
-        unique: true
-    },
 
-    cat_parent_id: {
-        type: Number,
-        default: null
-    },
+  cat_name: {
+    type: String,
+    required: true
+  },
 
-    cat_name: {
-        type: String,
-        required: true,
-        maxlength: 50
-    },
+  cat_description: {
+    type: String
+  },
 
-    cat_description: {
-        type: String,
-        maxlength: 200
-    },
+  cat_image: {
+    type: String
+  },
 
-    cat_image: {
-        type: String
-    }
+  parent: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Category",
+    default: null
+  },
 
-}, { timestamps: true });
+  level: {
+    type: Number,
+    enum: [1,2],
+    default: 1
+  }
+
+}, {
+  timestamps: true
+});
 
 module.exports = mongoose.model("Category", CategorySchema);
+

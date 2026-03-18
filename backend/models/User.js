@@ -48,12 +48,12 @@ const UserSchema = new mongoose.Schema({
         type: String
     },
 
-    user_regdate: {
+    created_at: {
         type: Date,
         default: Date.now
     },
 
-    user_last_login: {
+    last_login: {
         type: Date
     },
 
