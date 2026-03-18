@@ -11,7 +11,7 @@ const ProductSchema = new mongoose.Schema({
   },
 
   cat_id: {
-    type: Number,
+    type: String,
     required: true
   },
 
@@ -35,9 +35,11 @@ const ProductSchema = new mongoose.Schema({
     default: 0
   },
 
-  pd_image: {
-    type: String
-  },
+  pd_image:  [{
+    id: { type: String },
+    url: { type: String },
+    caption: { type: String },
+  }], // Array of { id, url, caption, created_at },
 
   pd_thumbnail: {
     type: String

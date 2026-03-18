@@ -1,4 +1,4 @@
-// models/Cost.js
+// models/CostCenter.js
 
 const mongoose = require("mongoose");
 
@@ -30,23 +30,11 @@ const CostCenterSchema = new mongoose.Schema({
     type: String
   },
 
-  cost_city: {
-    type: String
-  },
-
-  cost_state: {
-    type: String
-  },
-
   cost_postal_code: {
     type: String
   },
 
   cost_phone: {
-    type: String
-  },
-
-  cost_email: {
     type: String
   },
 

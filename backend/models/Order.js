@@ -23,37 +23,31 @@ const OrderSchema = new mongoose.Schema({
     cost_company: String
   },
 
-  requester: {
-    username: String,
-    name: String,
-    email: String
+  requester_id: {
+    type: String,
   },
 
-  approver: {
-    username: String,
-    name: String,
-    email: String
+  approver_id: {
+    type: String,
   },
 
-  order_dates: {
+  order_date: {
     created: Date,
     approved: Date,
     shipped: Date,
     opened: Date,
     received: Date,
     completed: Date,
-    last_update: Date
+    last_update: Date,
+    cancled: Date
   },
 
   shipping: {
     first_name: String,
     last_name: String,
     email: String,
-    address1: String,
-    address2: String,
+    address: String,
     phone: String,
-    city: String,
-    state: String,
     postal_code: String,
     shipping_cost: Number
   },
@@ -63,16 +57,12 @@ const OrderSchema = new mongoose.Schema({
     first_name: String,
     last_name: String,
     email: String,
-    address1: String,
-    address2: String,
+    address: String,
     phone: String,
-    city: String,
-    state: String,
     postal_code: String
   },
 
   memo: String,
-
   comment: String,
 
   od_status: {
