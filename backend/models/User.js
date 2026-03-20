@@ -25,7 +25,7 @@ const UserSchema = new mongoose.Schema({
         type: Number,
         default: 1
     },
-
+    
     user_first_name: {
         type: String,
         maxlength: 50
@@ -58,11 +58,11 @@ const UserSchema = new mongoose.Schema({
     },
 
     avatar: {
-        url: String,
-        public_id: String
+        url: { type: String, default: "default-avatar.png" }, // ใส่รูปพื้นฐานให้เลย
+        public_id: { type: String, default: "none" }
     },
 
-    emailVerified: {
+    emailVerified: { 
         type: Boolean,
         default: false
     },

@@ -2,7 +2,7 @@ const jwt = require("jsonwebtoken")
 
 module.exports = function(req,res,next){
 
- const token = req.headers.authorization
+ const token = req.headers.authorization?.split(' ')[1] || req.headers.authorization
 
  if(!token){
    return res.status(401).json({msg:"no token"})

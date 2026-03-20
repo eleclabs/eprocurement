@@ -62,6 +62,12 @@ const OrderSchema = new mongoose.Schema({
     postal_code: String
   },
 
+order_items: [{
+    od_id: { type: mongoose.Schema.Types.ObjectId, required: true },
+    pd_id: { type: mongoose.Schema.Types.ObjectId, required: true },
+    od_qty: { type: Number, required: true, default: 1 }
+  }],
+  
   memo: String,
   comment: String,
 

@@ -33,5 +33,16 @@ const CategorySchema = new mongoose.Schema({
   timestamps: true
 });
 
+// Virtual for children categories
+CategorySchema.virtual('children', {
+  ref: 'Category',
+  localField: '_id',
+  foreignField: 'parent'
+});
+
+// Set virtuals to be included in JSON
+CategorySchema.set('toJSON', { virtuals: true });
+CategorySchema.set('toObject', { virtuals: true });
+
 module.exports = mongoose.model("Category", CategorySchema);
 

@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Procurement Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-100">
+    <div class="container mx-auto p-6">
+        <h1 class="text-4xl font-bold mb-8 text-gray-800 text-center">
+            <i class="fas fa-store mr-2"></i>E-Procurement Management System
+        </h1>
+
+        <!-- Navigation Tabs -->
+        <div class="bg-white rounded-lg shadow-md mb-6">
+            <div class="flex border-b">
+                <button onclick="switchTab('categories')" id="categoriesTab" class="px-6 py-3 text-blue-600 border-b-2 border-blue-600 font-semibold">
+                    <i class="fas fa-folder mr-2"></i>หมวดหมู่
+                </button>
+                <button onclick="switchTab('products')" id="productsTab" class="px-6 py-3 text-gray-600 hover:text-gray-800 font-semibold">
+                    <i class="fas fa-box mr-2"></i>สินค้า
+                </button>
+                <button onclick="switchTab('costcenters')" id="costcentersTab" class="px-6 py-3 text-gray-600 hover:text-gray-800 font-semibold">
+                    <i class="fas fa-building mr-2"></i>Cost Center
+                </button>
+                <button onclick="switchTab('orders')" id="ordersTab" class="px-6 py-3 text-gray-600 hover:text-gray-800 font-semibold">
+                    <i class="fas fa-shopping-cart mr-2"></i>คำสั่งซื้อ
+                </button>
+            </div>
+        </div>
+
+        <!-- Categories Section -->
+        <div id="categoriesSection" class="tab-content">
+            <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+                <h2 class="text-2xl font-semibold text-gray-700 mb-6">จัดการหมวดหมู่</h2>
+                
+                <form id="createCategoryForm" class="space-y-4 mb-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">ชื่อหมวดหมู่ *</label>
+                            <input type="text" id="catName" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="กรอกชื่อหมวดหมู่" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">หมวดหมู่แม่</label>
+                            <select id="parentCategory" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                <option value="">ไม่มี (Root Category)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">รายละเอียด</label>
+                        <textarea id="catDescription" rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="กรอกรายละเอียดหมวดหมู่"></textarea>
+                    </div>
+                    <button type="submit" class="w-full bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg transition font-semibold">
+                        <i class="fas fa-plus mr-2"></i>สร้างหมวดหมู่
+                    </button>
+                </form>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-xl font-semibold text-gray-700">รายการหมวดหมู่</h3>
+                    <div class="flex gap-2">
+                        <input type="text" id="searchCategory" placeholder="ค้นหาหมวดหมู่..." class="px-4 py-2 border border-gray-300 rounded-lg">
+                        <button onclick="loadCategories()" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+                <div id="categoryList" class="space-y-4">
+                    <div class="text-gray-500 text-center py-8">
+                        <i class="fas fa-spinner fa-spin text-4xl mb-4"></i>
+                        <p>กำลังโหลดข้อมูล...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products Section -->
+        <div id="productsSection" class="tab-content hidden">
+            <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+                <h2 class="text-2xl font-semibold text-gray-700 mb-6">จัดการสินค้า</h2>
+                
+                <form id="createProductForm" class="space-y-4 mb-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">ชื่อสินค้า *</label>
+                            <input type="text" id="productName" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="กรอกชื่อสินค้า" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">หมวดหมู่ *</label>
+                            <select id="productCategory" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                                <option value="">เลือกหมวดหมู่</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">ราคา *</label>
+                            <input type="number" id="productPrice" step="0.01" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="0.00" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">จำนวน *</label>
+                            <input type="number" id="productQty" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="0" required>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">รายละเอียด</label>
+                        <textarea id="productDescription" rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="กรอกรายละเอียดสินค้า"></textarea>
+                    </div>
+                    <button type="submit" class="w-full bg-green-500 hover:bg-green-600 text-white px-6 py-3 rounded-lg transition font-semibold">
+                        <i class="fas fa-plus mr-2"></i>สร้างสินค้า
+                    </button>
+                </form>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-xl font-semibold text-gray-700">รายการสินค้า</h3>
+                    <div class="flex gap-2">
+                        <input type="text" id="searchProduct" placeholder="ค้นหาสินค้า..." class="px-4 py-2 border border-gray-300 rounded-lg">
+                        <button onclick="loadProducts()" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+                <div id="productList" class="space-y-4">
+                    <div class="text-gray-500 text-center py-8">
+                        <i class="fas fa-spinner fa-spin text-4xl mb-4"></i>
+                        <p>กำลังโหลดข้อมูล...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cost Centers Section -->
+        <div id="costcentersSection" class="tab-content hidden">
+            <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+                <h2 class="text-2xl font-semibold text-gray-700 mb-6">จัดการ Cost Center</h2>
+                
+                <form id="createCostCenterForm" class="space-y-4 mb-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Cost Center ID *</label>
+                            <input type="text" id="costId" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="CC001" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">ชื่อ Cost Center *</label>
+                            <input type="text" id="costName" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="กรอกชื่อ Cost Center" required>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">บริษัท</label>
+                            <input type="text" id="costCompany" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="กรอกชื่อบริษัท">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">เบอร์โทรศัพท์</label>
+                            <input type="text" id="costPhone" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="กรอกเบอร์โทรศัพท์">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">ที่อยู่</label>
+                        <textarea id="costAddress" rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="กรอกที่อยู่"></textarea>
+                    </div>
+                    <button type="submit" class="w-full bg-purple-500 hover:bg-purple-600 text-white px-6 py-3 rounded-lg transition font-semibold">
+                        <i class="fas fa-plus mr-2"></i>สร้าง Cost Center
+                    </button>
+                </form>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-xl font-semibold text-gray-700">รายการ Cost Center</h3>
+                    <div class="flex gap-2">
+                        <input type="text" id="searchCostCenter" placeholder="ค้นหา Cost Center..." class="px-4 py-2 border border-gray-300 rounded-lg">
+                        <button onclick="loadCostCenters()" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+                <div id="costCenterList" class="space-y-4">
+                    <div class="text-gray-500 text-center py-8">
+                        <i class="fas fa-spinner fa-spin text-4xl mb-4"></i>
+                        <p>กำลังโหลดข้อมูล...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Orders Section -->
+        <div id="ordersSection" class="tab-content hidden">
+            <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+                <h2 class="text-2xl font-semibold text-gray-700 mb-6">จัดการคำสั่งซื้อ</h2>
+                
+                <form id="createOrderForm" class="space-y-4 mb-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Requester ID *</label>
+                            <input type="text" id="requesterId" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="REQ001" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Approver ID</label>
+                            <input type="text" id="approverId" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="APP001">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Cost Center ID *</label>
+                            <input type="text" id="orderCostCenter" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="CC001" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Memo</label>
+                            <input type="text" id="orderMemo" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="กรอก Memo">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Order Items (JSON)</label>
+                        <textarea id="orderItems" rows="4" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder='[{"pd_id": "product_id", "od_qty": 1}]' required></textarea>
+                    </div>
+                    <button type="submit" class="w-full bg-orange-500 hover:bg-orange-600 text-white px-6 py-3 rounded-lg transition font-semibold">
+                        <i class="fas fa-plus mr-2"></i>สร้างคำสั่งซื้อ
+                    </button>
+                </form>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-xl font-semibold text-gray-700">รายการคำสั่งซื้อ</h3>
+                    <div class="flex gap-2">
+                        <select id="orderStatus" class="px-4 py-2 border border-gray-300 rounded-lg">
+                            <option value="">ทุกสถานะ</option>
+                            <option value="New">New</option>
+                            <option value="Approved">Approved</option>
+                            <option value="Shipped">Shipped</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                        <button onclick="loadOrders()" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+                <div id="orderList" class="space-y-4">
+                    <div class="text-gray-500 text-center py-8">
+                        <i class="fas fa-spinner fa-spin text-4xl mb-4"></i>
+                        <p>กำลังโหลดข้อมูล...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000/api';
+        let currentTab = 'categories';
+
+        // Initialize
+        window.addEventListener('load', () => {
+            loadCategories();
+            loadProducts();
+            loadCostCenters();
+            loadOrders();
+        });
+
+        // Tab switching
+        function switchTab(tab) {
+            // Hide all sections
+            document.querySelectorAll('.tab-content').forEach(section => {
+                section.classList.add('hidden');
+            });
+            
+            // Reset all tabs
+            document.querySelectorAll('[id$="Tab"]').forEach(tabBtn => {
+                tabBtn.classList.remove('text-blue-600', 'border-b-2', 'border-blue-600');
+                tabBtn.classList.add('text-gray-600');
+            });
+            
+            // Show selected section
+            document.getElementById(tab + 'Section').classList.remove('hidden');
+            
+            // Highlight selected tab
+            const selectedTab = document.getElementById(tab + 'Tab');
+            selectedTab.classList.remove('text-gray-600');
+            selectedTab.classList.add('text-blue-600', 'border-b-2', 'border-blue-600');
+            
+            currentTab = tab;
+        }
+
+        // Category Functions
+        document.getElementById('createCategoryForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const catName = document.getElementById('catName').value;
+            const catDescription = document.getElementById('catDescription').value;
+            const parentCategory = document.getElementById('parentCategory').value;
+            
+            try {
+                const response = await fetch(`${API_BASE}/categories`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        cat_name: catName,
+                        cat_description: catDescription,
+                        parent: parentCategory || null,
+                        cat_image: ''
+                    })
+                });
+                
+                const result = await response.json();
+                if (response.ok) {
+                    alert('สร้างหมวดหมู่สำเร็จ');
+                    this.reset();
+                    loadCategories();
+                } else {
+                    alert(result.msg || 'เกิดข้อผิดพลาด');
+                }
+            } catch (error) {
+                alert('เกิดข้อผิดพลาด: ' + error.message);
+            }
+        });
+
+        async function loadCategories() {
+            const categoryList = document.getElementById('categoryList');
+            categoryList.innerHTML = '<div class="text-gray-500 text-center py-8"><i class="fas fa-spinner fa-spin text-4xl mb-4"></i><p>กำลังโหลดข้อมูล...</p></div>';
+            
+            try {
+                const response = await fetch(`${API_BASE}/categories`);
+                const result = await response.json();
+                
+                if (response.ok) {
+                    displayCategories(result.categories);
+                    loadParentCategories();
+                } else {
+                    categoryList.innerHTML = '<div class="text-red-500 text-center py-8"><i class="fas fa-exclamation-triangle text-4xl mb-4"></i><p>โหลดข้อมูลไม่สำเร็จ</p></div>';
+                }
+            } catch (error) {
+                categoryList.innerHTML = '<div class="text-red-500 text-center py-8"><i class="fas fa-exclamation-triangle text-4xl mb-4"></i><p>เกิดข้อผิดพลาด: ' + error.message + '</p></div>';
+            }
+        }
+
+        function displayCategories(categories) {
+            const categoryList = document.getElementById('categoryList');
+            
+            if (categories.length === 0) {
+                categoryList.innerHTML = '<div class="text-gray-500 text-center py-8"><i class="fas fa-folder-open text-4xl mb-4"></i><p>ไม่มีข้อมูลหมวดหมู่</p></div>';
+                return;
+            }
+
+            categoryList.innerHTML = categories.map(category => `
+                <div class="border border-gray-200 rounded-lg p-4 hover:shadow-lg transition">
+                    <div class="flex justify-between items-start">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-3 mb-2">
+                                <h3 class="text-lg font-semibold text-gray-800">${category.cat_name}</h3>
+                                <span class="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full">Level ${category.level}</span>
+                                ${category.parent ? `<span class="text-sm text-gray-500">หลัว: ${category.parent.cat_name}</span>` : ''}
+                            </div>
+                            <p class="text-gray-600 mb-2">${category.cat_description || 'ไม่มีรายละเอียด'}</p>
+                            <div class="flex items-center gap-4 text-sm text-gray-500">
+                                <span><i class="fas fa-calendar mr-1"></i>${formatDate(category.createdAt)}</span>
+                            </div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="deleteCategory('${category._id}')" class="bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded-lg transition">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function loadParentCategories() {
+            try {
+                const response = await fetch(`${API_BASE}/categories/root`);
+                const result = await response.json();
+                
+                const select = document.getElementById('parentCategory');
+                select.innerHTML = '<option value="">ไม่มี (Root Category)</option>';
+                
+                result.forEach(category => {
+                    const option = document.createElement('option');
+                    option.value = category._id;
+                    option.textContent = category.cat_name;
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Error loading parent categories:', error);
+            }
+        }
+
+        async function deleteCategory(categoryId) {
+            if (!confirm('ต้องการลบหมวดหมู่นี้ใช่หรือไม่?')) return;
+            
+            try {
+                const response = await fetch(`${API_BASE}/categories/${categoryId}`, { method: 'DELETE' });
+                const result = await response.json();
+                
+                if (response.ok) {
+                    alert('ลบหมวดหมู่สำเร็จ');
+                    loadCategories();
+                } else {
+                    alert(result.msg || 'ลบหมวดหมู่ไม่สำเร็จ');
+                }
+            } catch (error) {
+                alert('เกิดข้อผิดพลาด: ' + error.message);
+            }
+        }
+
+        // Product Functions
+        document.getElementById('createProductForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const productName = document.getElementById('productName').value;
+            const productDescription = document.getElementById('productDescription').value;
+            const productPrice = document.getElementById('productPrice').value;
+            const productCategory = document.getElementById('productCategory').value;
+            const productQty = document.getElementById('productQty').value;
+            
+            try {
+                const response = await fetch(`${API_BASE}/products`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        pd_name: productName,
+                        pd_description: productDescription,
+                        pd_price: parseFloat(productPrice),
+                        cat_id: productCategory,
+                        pd_qty: parseInt(productQty)
+                    })
+                });
+                
+                const result = await response.json();
+                if (response.ok) {
+                    alert('สร้างสินค้าสำเร็จ');
+                    this.reset();
+                    loadProducts();
+                } else {
+                    alert(result.msg || 'เกิดข้อผิดพลาด');
+                }
+            } catch (error) {
+                alert('เกิดข้อผิดพลาด: ' + error.message);
+            }
+        });
+
+        async function loadProducts() {
+            const productList = document.getElementById('productList');
+            productList.innerHTML = '<div class="text-gray-500 text-center py-8"><i class="fas fa-spinner fa-spin text-4xl mb-4"></i><p>กำลังโหลดข้อมูล...</p></div>';
+            
+            try {
+                const response = await fetch(`${API_BASE}/products`);
+                const result = await response.json();
+                
+                if (response.ok) {
+                    displayProducts(result.products);
+                    loadProductCategories();
+                } else {
+                    productList.innerHTML = '<div class="text-red-500 text-center py-8"><i class="fas fa-exclamation-triangle text-4xl mb-4"></i><p>โหลดข้อมูลไม่สำเร็จ</p></div>';
+                }
+            } catch (error) {
+                productList.innerHTML = '<div class="text-red-500 text-center py-8"><i class="fas fa-exclamation-triangle text-4xl mb-4"></i><p>เกิดข้อผิดพลาด: ' + error.message + '</p></div>';
+            }
+        }
+
+        function displayProducts(products) {
+            const productList = document.getElementById('productList');
+            
+            if (products.length === 0) {
+                productList.innerHTML = '<div class="text-gray-500 text-center py-8"><i class="fas fa-box-open text-4xl mb-4"></i><p>ไม่มีข้อมูลสินค้า</p></div>';
+                return;
+            }
+
+            productList.innerHTML = products.map(product => `
+                <div class="border border-gray-200 rounded-lg p-4 hover:shadow-lg transition">
+                    <div class="flex justify-between items-start">
+                        <div class="flex-1">
+                            <h3 class="text-lg font-semibold text-gray-800">${product.pd_name}</h3>
+                            <p class="text-gray-600 mb-2">${product.pd_description || 'ไม่มีรายละเอียด'}</p>
+                            <div class="flex items-center gap-4 text-sm text-gray-500">
+                                <span><i class="fas fa-tag mr-1"></i>฿${product.pd_price}</span>
+                                <span><i class="fas fa-box mr-1"></i>สต็อก: ${product.pd_qty}</span>
+                                <span><i class="fas fa-folder mr-1"></i>${product.cat_id?.cat_name || 'N/A'}</span>
+                            </div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="deleteProduct('${product._id}')" class="bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded-lg transition">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function loadProductCategories() {
+            try {
+                const response = await fetch(`${API_BASE}/categories/root`);
+                const result = await response.json();
+                
+                const select = document.getElementById('productCategory');
+                select.innerHTML = '<option value="">เลือกหมวดหมู่</option>';
+                
+                result.forEach(category => {
+                    const option = document.createElement('option');
+                    option.value = category._id;
+                    option.textContent = category.cat_name;
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Error loading product categories:', error);
+            }
+        }
+
+        async function deleteProduct(productId) {
+            if (!confirm('ต้องการลบสินค้านี้ใช่หรือไม่?')) return;
+            
+            try {
+                const response = await fetch(`${API_BASE}/products/${productId}`, { method: 'DELETE' });
+                const result = await response.json();
+                
+                if (response.ok) {
+                    alert('ลบสินค้าสำเร็จ');
+                    loadProducts();
+                } else {
+                    alert(result.msg || 'ลบสินค้าไม่สำเร็จ');
+                }
+            } catch (error) {
+                alert('เกิดข้อผิดพลาด: ' + error.message);
+            }
+        }
+
+        // Cost Center Functions
+        document.getElementById('createCostCenterForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const costId = document.getElementById('costId').value;
+            const costName = document.getElementById('costName').value;
+            const costCompany = document.getElementById('costCompany').value;
+            const costPhone = document.getElementById('costPhone').value;
+            const costAddress = document.getElementById('costAddress').value;
+            
+            try {
+                const response = await fetch(`${API_BASE}/cost-centers`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        cost_id: costId,
+                        cost_name: costName,
+                        cost_company: costCompany,
+                        cost_phone: costPhone,
+                        cost_address: costAddress
+                    })
+                });
+                
+                const result = await response.json();
+                if (response.ok) {
+                    alert('สร้าง Cost Center สำเร็จ');
+                    this.reset();
+                    loadCostCenters();
+                } else {
+                    alert(result.msg || 'เกิดข้อผิดพลาด');
+                }
+            } catch (error) {
+                alert('เกิดข้อผิดพลาด: ' + error.message);
+            }
+        });
+
+        async function loadCostCenters() {
+            const costCenterList = document.getElementById('costCenterList');
+            costCenterList.innerHTML = '<div class="text-gray-500 text-center py-8"><i class="fas fa-spinner fa-spin text-4xl mb-4"></i><p>กำลังโหลดข้อมูล...</p></div>';
+            
+            try {
+                const response = await fetch(`${API_BASE}/cost-centers`);
+                const result = await response.json();
+                
+                if (response.ok) {
+                    displayCostCenters(result.cost_centers);
+                } else {
+                    costCenterList.innerHTML = '<div class="text-red-500 text-center py-8"><i class="fas fa-exclamation-triangle text-4xl mb-4"></i><p>โหลดข้อมูลไม่สำเร็จ</p></div>';
+                }
+            } catch (error) {
+                costCenterList.innerHTML = '<div class="text-red-500 text-center py-8"><i class="fas fa-exclamation-triangle text-4xl mb-4"></i><p>เกิดข้อผิดพลาด: ' + error.message + '</p></div>';
+            }
+        }
+
+        function displayCostCenters(costCenters) {
+            const costCenterList = document.getElementById('costCenterList');
+            
+            if (costCenters.length === 0) {
+                costCenterList.innerHTML = '<div class="text-gray-500 text-center py-8"><i class="fas fa-building text-4xl mb-4"></i><p>ไม่มีข้อมูล Cost Center</p></div>';
+                return;
+            }
+
+            costCenterList.innerHTML = costCenters.map(cc => `
+                <div class="border border-gray-200 rounded-lg p-4 hover:shadow-lg transition">
+                    <div class="flex justify-between items-start">
+                        <div class="flex-1">
+                            <h3 class="text-lg font-semibold text-gray-800">${cc.cost_name}</h3>
+                            <p class="text-gray-600 mb-2">ID: ${cc.cost_id}</p>
+                            <div class="flex items-center gap-4 text-sm text-gray-500">
+                                <span><i class="fas fa-building mr-1"></i>${cc.cost_company || 'N/A'}</span>
+                                <span><i class="fas fa-phone mr-1"></i>${cc.cost_phone || 'N/A'}</span>
+                                <span><i class="fas fa-circle mr-1" style="color: ${cc.cost_status === 'active' ? 'green' : 'red'}"></i>${cc.cost_status}
+                            </div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="deleteCostCenter('${cc._id}')" class="bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded-lg transition">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function deleteCostCenter(ccId) {
+            if (!confirm('ต้องการลบ Cost Center นี้ใช่หรือไม่?')) return;
+            
+            try {
+                const response = await fetch(`${API_BASE}/cost-centers/${ccId}`, { method: 'DELETE' });
+                const result = await response.json();
+                
+                if (response.ok) {
+                    alert('ลบ Cost Center สำเร็จ');
+                    loadCostCenters();
+                } else {
+                    alert(result.msg || 'ลบ Cost Center ไม่สำเร็จ');
+                }
+            } catch (error) {
+                alert('เกิดข้อผิดพลาด: ' + error.message);
+            }
+        }
+
+        // Order Functions
+        document.getElementById('createOrderForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const requesterId = document.getElementById('requesterId').value;
+            const approverId = document.getElementById('approverId').value;
+            const orderCostCenter = document.getElementById('orderCostCenter').value;
+            const orderMemo = document.getElementById('orderMemo').value;
+            const orderItems = document.getElementById('orderItems').value;
+            
+            try {
+                const items = JSON.parse(orderItems);
+                const response = await fetch(`${API_BASE}/orders`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        requester_id: requesterId,
+                        approver_id: approverId,
+                        cost_center: { cost_id: orderCostCenter },
+                        order_items: items,
+                        memo: orderMemo
+                    })
+                });
+                
+                const result = await response.json();
+                if (response.ok) {
+                    alert('สร้างคำสั่งซื้อสำเร็จ');
+                    this.reset();
+                    loadOrders();
+                } else {
+                    alert(result.msg || 'เกิดข้อผิดพลาด');
+                }
+            } catch (error) {
+                alert('เกิดข้อผิดพลาด: ' + error.message);
+            }
+        });
+
+        async function loadOrders() {
+            const orderList = document.getElementById('orderList');
+            orderList.innerHTML = '<div class="text-gray-500 text-center py-8"><i class="fas fa-spinner fa-spin text-4xl mb-4"></i><p>กำลังโหลดข้อมูล...</p></div>';
+            
+            const status = document.getElementById('orderStatus').value;
+            const url = status ? `${API_BASE}/orders?status=${status}` : `${API_BASE}/orders`;
+            
+            try {
+                const response = await fetch(url);
+                const result = await response.json();
+                
+                if (response.ok) {
+                    displayOrders(result.orders);
+                } else {
+                    orderList.innerHTML = '<div class="text-red-500 text-center py-8"><i class="fas fa-exclamation-triangle text-4xl mb-4"></i><p>โหลดข้อมูลไม่สำเร็จ</p></div>';
+                }
+            } catch (error) {
+                orderList.innerHTML = '<div class="text-red-500 text-center py-8"><i class="fas fa-exclamation-triangle text-4xl mb-4"></i><p>เกิดข้อผิดพลาด: ' + error.message + '</p></div>';
+            }
+        }
+
+        function displayOrders(orders) {
+            const orderList = document.getElementById('orderList');
+            
+            if (orders.length === 0) {
+                orderList.innerHTML = '<div class="text-gray-500 text-center py-8"><i class="fas fa-shopping-cart text-4xl mb-4"></i><p>ไม่มีข้อมูลคำสั่งซื้อ</p></div>';
+                return;
+            }
+
+            orderList.innerHTML = orders.map(order => `
+                <div class="border border-gray-200 rounded-lg p-4 hover:shadow-lg transition">
+                    <div class="flex justify-between items-start">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-3 mb-2">
+                                <h3 class="text-lg font-semibold text-gray-800">Order #${order.od_id}</h3>
+                                <span class="px-2 py-1 bg-${getStatusColor(order.od_status)}-100 text-${getStatusColor(order.od_status)}-800 text-xs rounded-full">${order.od_status}</span>
+                            </div>
+                            <p class="text-gray-600 mb-2">Requester: ${order.requester_id} | Cost Center: ${order.cost_center?.cost_id || 'N/A'}</p>
+                            <div class="flex items-center gap-4 text-sm text-gray-500">
+                                <span><i class="fas fa-calendar mr-1"></i>${formatDate(order.createdAt)}</span>
+                                <span><i class="fas fa-box mr-1"></i>${order.order_items?.length || 0} รายการ</span>
+                            </div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="deleteOrder('${order._id}')" class="bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded-lg transition">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getStatusColor(status) {
+            const colors = {
+                'New': 'blue',
+                'Approved': 'green',
+                'Shipped': 'yellow',
+                'Completed': 'purple',
+                'Cancelled': 'red',
+                'Not Approved': 'gray'
+            };
+            return colors[status] || 'gray';
+        }
+
+        async function deleteOrder(orderId) {
+            if (!confirm('ต้องการลบคำสั่งซื้อนี้ใช่หรือไม่?')) return;
+            
+            try {
+                const response = await fetch(`${API_BASE}/orders/${orderId}`, { method: 'DELETE' });
+                const result = await response.json();
+                
+                if (response.ok) {
+                    alert('ลบคำสั่งซื้อสำเร็จ');
+                    loadOrders();
+                } else {
+                    alert(result.msg || 'ลบคำสั่งซื้อไม่สำเร็จ');
+                }
+            } catch (error) {
+                alert('เกิดข้อผิดพลาด: ' + error.message);
+            }
+        }
+
+        // Helper functions
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('th-TH', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        // Search functions
+        document.getElementById('searchCategory').addEventListener('input', async function(e) {
+            const searchTerm = e.target.value;
+            if (searchTerm.length > 2 || searchTerm.length === 0) {
+                try {
+                    const response = await fetch(`${API_BASE}/categories?search=${encodeURIComponent(searchTerm)}`);
+                    const result = await response.json();
+                    if (response.ok) displayCategories(result.categories);
+                } catch (error) {
+                    console.error('Search error:', error);
+                }
+            }
+        });
+
+        document.getElementById('searchProduct').addEventListener('input', async function(e) {
+            const searchTerm = e.target.value;
+            if (searchTerm.length > 2 || searchTerm.length === 0) {
+                try {
+                    const response = await fetch(`${API_BASE}/products?search=${encodeURIComponent(searchTerm)}`);
+                    const result = await response.json();
+                    if (response.ok) displayProducts(result.products);
+                } catch (error) {
+                    console.error('Search error:', error);
+                }
+            }
+        });
+
+        document.getElementById('searchCostCenter').addEventListener('input', async function(e) {
+            const searchTerm = e.target.value;
+            if (searchTerm.length > 2 || searchTerm.length === 0) {
+                try {
+                    const response = await fetch(`${API_BASE}/cost-centers?search=${encodeURIComponent(searchTerm)}`);
+                    const result = await response.json();
+                    if (response.ok) displayCostCenters(result.cost_centers);
+                } catch (error) {
+                    console.error('Search error:', error);
+                }
+            }
+        });
+
+        document.getElementById('orderStatus').addEventListener('change', loadOrders);
+    </script>
+</body>
+</html>
